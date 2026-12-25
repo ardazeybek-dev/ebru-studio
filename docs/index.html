@@ -788,14 +788,19 @@ document.getElementById('bClear').onclick = () => { snapshot(); cancelAll(); que
 document.getElementById('bAuto').onclick = () => { hideHint(); randomPattern(); };
 document.getElementById('bSave').onclick = save;
 window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' && e.key !== 'z') return;
-  const k = e.key.toLowerCase();
+  const k = e.key.toLowerCase(), command = e.ctrlKey || e.metaKey;
+  if (e.altKey || (command && k !== 'z')) return;   // Ctrl+C copies and Ctrl+R reloads, neither may touch the tray
   if (k >= '1' && k <= '5') setTool(['drop', 'sprinkle', 'needle', 'comb', 'swirl'][+k - 1]);
   else if (k === 'z') undo();
-  else if (k === 's' && !e.ctrlKey && !e.metaKey) save();
+  else if (e.repeat) return;
+  else if (k === 's') save();
   else if (k === 'r') { hideHint(); randomPattern(); }
   else if (k === 'c') document.getElementById('bClear').click();
 });
+
+// Phones take the GPU away from a tab in the background. The paint is gone then, so start with a fresh tray.
+cv.addEventListener('webglcontextlost', e => e.preventDefault());
+cv.addEventListener('webglcontextrestored', () => location.reload());
 
 // small hook for automated checks
 window.__ebru = {
